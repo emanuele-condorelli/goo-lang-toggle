@@ -3,34 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>goo-toggle demo</title>
-<link rel="stylesheet" href="goo-toggle.css">
+<title>UI animations collection</title>
 <style>
-  :root { --bg: #f6f3ee; --fg: #1d1b18; --accent: #b8451c; }
-  [data-theme="dark"] { --bg: #16150f; --fg: #eee9df; }
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 28px; justify-items: center; background: var(--bg); color: var(--fg); font: 16px system-ui, sans-serif; transition: background .3s; }
-  .gt { --gt-accent: var(--accent); --gt-track: color-mix(in srgb, var(--fg) 30%, transparent); --gt-label: color-mix(in srgb, var(--fg) 60%, transparent); --gt-on-accent: #fff; }
-  .row { display: flex; gap: 14px; align-items: center; }
-  button.t, input[type=color] { cursor: pointer; }
-  button.t { border: 1px solid currentColor; background: none; color: inherit; border-radius: 6px; padding: 6px 12px; }
+  :root { --bg: #e8e8ed; --fg: #1d1d1f; --card: #fbfbfd; --accent: #b8451c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141416; --fg: #f5f5f7; --card: #232326; --accent: #e0764f; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 20px; }
+  h1 { font-size: 2.4rem; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 8px; }
+  ul { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 14px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); border-radius: 16px; padding: 20px 22px; transition: transform .2s, border-color .2s; }
+  a.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  a.card strong { display: block; font-size: 1.15rem; }
+  a.card span { color: color-mix(in srgb, var(--fg) 70%, transparent); }
 </style>
 </head>
 <body>
-  <div id="sw"></div>
-  <p>Value: <b id="out">IT</b></p>
-  <div class="row">
-    <button class="t" id="theme" type="button">Light / dark</button>
-    <label>Accent <input id="acc" type="color" value="#b8451c"></label>
-  </div>
-  <script src="goo-toggle.js"></script>
-  <script>
-    var out = document.getElementById("out");
-    gooToggle(document.getElementById("sw"), { values: ["IT", "EN"], value: "IT", onChange: function (v) { out.textContent = v; } });
-    document.getElementById("theme").onclick = function () {
-      var d = document.documentElement;
-      d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark";
-    };
-    document.getElementById("acc").oninput = function (e) { document.documentElement.style.setProperty("--accent", e.target.value); };
-  </script>
+<main>
+  <h1>UI animations collection</h1>
+  <p>Small, self-contained animations in plain HTML, CSS and JS. No dependencies, no build step. Each folder has a demo page and its own README.</p>
+  <ul>
+    <li><a class="card" href="goo-toggle/index.html"><strong>goo-toggle</strong><span>A two-state switch whose knob behaves like a drop of liquid: the track tilts, then the drop stretches to the opposite end and re-forms.</span></a></li>
+    <li><a class="card" href="language-overlay/index.html"><strong>language-overlay</strong><span>Blurred veil with a round icon and a progress ring. Shakes while loading, then is released to the right while the blur fades away.</span></a></li>
+  </ul>
+</main>
 </body>
 </html>

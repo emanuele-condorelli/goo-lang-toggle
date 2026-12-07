@@ -1,0 +1,64 @@
+/* language-overlay: blurred veil + round icon with a progress ring. No dependencies. */
+@property --lo-wipe { syntax: "<percentage>"; inherits: false; initial-value: -30%; }
+
+:root {
+  --lo-accent: #b8451c;
+  --lo-card: #fbfbfd;
+  --lo-paper: #e8e8ed;
+  --lo-blur: 18px;
+}
+
+.lo-veil {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
+  background: color-mix(in srgb, var(--lo-paper) 45%, transparent);
+  /* The veil is revealed left to right through a soft mask edge that --lo-wipe moves. */
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--lo-wipe), #000 calc(var(--lo-wipe) + 30%));
+  mask-image: linear-gradient(90deg, transparent var(--lo-wipe), #000 calc(var(--lo-wipe) + 30%));
+  transition: opacity .9s cubic-bezier(.4, 0, .2, 1), backdrop-filter .9s cubic-bezier(.4, 0, .2, 1), -webkit-backdrop-filter .9s cubic-bezier(.4, 0, .2, 1);
+}
+.lo-veil.on { opacity: 1; -webkit-backdrop-filter: blur(var(--lo-blur)); backdrop-filter: blur(var(--lo-blur)); }
+.lo-veil.out { animation: lo-wipe 1.3s cubic-bezier(.6, 0, .3, 1) forwards; }
+@keyframes lo-wipe { to { --lo-wipe: 130%; } }
+
+.lo-badge { position: fixed; left: 50%; top: 50%; z-index: 9999; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; }
+.lo-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.lo-ring circle { fill: none; stroke-linecap: round; }
+.lo-track { stroke: color-mix(in srgb, var(--lo-accent) 16%, transparent); stroke-width: 3; }
+.lo-arc {
+  stroke: var(--lo-accent); stroke-width: 4; stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: lo-fill var(--lo-duration, 2.2s) cubic-bezier(.45, .05, .25, 1) forwards;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lo-accent) 45%, transparent));
+}
+@keyframes lo-fill { to { stroke-dashoffset: 0; } }
+
+.lo-badge b {
+  position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 1.1rem ui-monospace, "Geist Mono", monospace; letter-spacing: .06em; color: var(--lo-accent);
+  background: color-mix(in srgb, var(--lo-card) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lo-accent) 30%, transparent), 0 10px 34px color-mix(in srgb, var(--lo-accent) 38%, transparent);
+  opacity: 0; transform: scale(.6); animation: lo-disc .8s cubic-bezier(.22, 1, .36, 1) 120ms forwards;
+}
+@keyframes lo-disc { to { opacity: 1; transform: scale(1); } }
+
+/* "Shakes / Rejecting" from the Single Keyframe Tricks pattern: one keyframe at 50%, elastic easing. */
+.lo-badge.shake { animation: lo-shake .95s cubic-bezier(.34, 1.35, .5, 1) infinite; }
+@keyframes lo-shake { 50% { transform: translate3d(13px, 0, 0); } }
+
+/* Release: small step back, then the icon flies to the right while the blur fades along with it. */
+.lo-badge.out { animation: lo-release 1.3s cubic-bezier(.6, 0, .3, 1) forwards; }
+@keyframes lo-release {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  16% { transform: translateX(-14px) scale(1.04); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(70vw) rotate(40deg) scale(.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-veil { transition: none; }
+  .lo-badge b { animation: none; opacity: 1; transform: none; }
+  .lo-arc { animation: none; stroke-dashoffset: 0; }
+  .lo-badge.shake { animation: none; }
+}
