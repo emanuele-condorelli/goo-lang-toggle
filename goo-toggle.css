@@ -1,0 +1,27 @@
+/* goo-toggle: two-state switch with a liquid "goo" knob. Customise via the --gt-* properties. */
+.gt {
+  --gt-accent: #b8451c;
+  --gt-track: #c9c4bb;
+  --gt-label: #7a746b;
+  --gt-on-accent: #fff;
+  position: relative; width: 72px; height: 34px; padding: 0; border: 0; background: none;
+  cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent;
+  font: 700 .64rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.gt:focus-visible { outline: 2px solid var(--gt-accent); outline-offset: 3px; border-radius: 17px; }
+.gt-track { position: absolute; inset: 0; border: 1px solid var(--gt-track); border-radius: 17px; transition: border-color .25s, background-color .25s; }
+.gt:hover .gt-track, .gt:focus-visible .gt-track { border-color: var(--gt-accent); }
+.gt-goo { position: absolute; inset: 0; filter: url(#gt-goo); pointer-events: none; }
+.gt-goo i { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--gt-accent); transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.gt[data-pos="end"] .gt-goo i { left: 42px; }
+.gt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.gt:hover:not(.go) .gt-goo i { transform: scale(1.06); }
+.gt:active:not(.go) .gt-goo i { transform: scale(1.12,.92); transition-duration: .12s; }
+.gt-lbl { position: absolute; top: 0; height: 100%; width: 34px; display: grid; place-items: center; letter-spacing: .08em; pointer-events: none; color: var(--gt-label); transition: color .4s ease; }
+.gt-a { left: 0; } .gt-b { left: 38px; }
+.gt[data-pos="start"] .gt-a, .gt[data-pos="end"] .gt-b { color: var(--gt-on-accent); }
+.gt.go[data-pos="start"] .gt-a, .gt.go[data-pos="end"] .gt-b { color: var(--gt-label); transition-duration: .3s; }
+.gt.go[data-pos="start"] .gt-b, .gt.go[data-pos="end"] .gt-a { color: var(--gt-on-accent); transition-duration: .35s; transition-delay: .5s; }
+@media (prefers-reduced-motion: reduce) {
+  .gt-goo i, .gt-lbl, .gt-track { transition: none !important; }
+}
