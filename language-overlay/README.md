@@ -2,6 +2,10 @@
 
 The transition shown while a site switches language: a blurred veil, a round icon with the incoming language code, a progress ring that fills from start to end, and a "rejecting" shake. When loading is complete the icon is released to the right and the blur fades along with it, uncovering the page. Pure HTML, CSS and JS, no dependencies.
 
+![language-overlay preview](../assets/language-overlay.gif)
+
+(The preview uses a fixed-length ring, not a real load.)
+
 ## How it works
 
 1. A fixed `.lo-veil` fades in with `backdrop-filter: blur()` and a translucent tint.

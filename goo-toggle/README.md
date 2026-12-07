@@ -2,7 +2,9 @@
 
 A two-state switch (for example IT / EN) whose knob behaves like a drop of liquid. When you flip it, the knob stretches, loses its round shape, and re-forms on the other side while the track tilts. Pure HTML, CSS and JS: no dependencies, no build step.
 
-There is no GIF here. Picture a pill-shaped track with a coloured blob inside. On click, the blob splits into a head and a delayed tail. They smear across the track, merge like mercury, and settle on the other side. The track rocks about 18 degrees and back.
+![goo-toggle preview](../assets/goo-toggle.gif)
+
+A pill-shaped track with a coloured blob inside. On click, the blob splits into a head and a delayed tail. They smear across the track, merge like mercury, and settle on the other side. The track rocks about 18 degrees and back.
 
 ## How it works
 
