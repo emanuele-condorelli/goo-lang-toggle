@@ -52,34 +52,46 @@
       };
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
 
-      var dx = next ? 38 : -38;
-      var head = sw.querySelector(".gt-knob"), tail = sw.querySelector(".gt-tail"), track = sw.querySelector(".gt-track");
+      var head = sw.querySelector(".gt-knob"), tail = sw.querySelector(".gt-tail");
       sw.classList.add("go");
-      // Same keyframes as the original portfolio toggle. The last offset is 1.
-      var k = function (offset, x, sx, sy, r, easing) {
-        return { offset: offset, transform: "translate(" + x + "px,0) scale(" + sx + "," + sy + ")", borderRadius: r, easing: easing || "cubic-bezier(.45,0,.25,1)" };
+      // Order: 1) the whole control tilts, 2) after HOLD ms the drop starts: the head stretches to the opposite end
+      // (a bar from wall to wall), then re-forms into the knob; the tail stays behind, is absorbed, and catches up.
+      var HOLD = 280, TILT = 320, TAIL_DELAY = 160, E = "cubic-bezier(.45,0,.25,1)";
+      var A = 4, B = 42; // resting left of the knob: start = 4px, end = 42px; full bar = left 4, width 64
+      var L0 = next ? A : B, L1 = next ? B : A;
+      var bar = function (offset, left, w, h, r, easing) {
+        return { offset: offset, left: left + "px", width: w + "px", height: h + "px", top: (4 + (26 - h) / 2) + "px", borderRadius: r, easing: easing || E };
       };
-      var path = function (f) {
-        return [
-          k(0, 0, 1, 1, "50%"),
-          k(0.12, -dx * 0.08 * f, 0.88, 1.12, "50%", "ease-out"),
-          k(0.3, dx * 0.35, 1.9 * f + (1 - f), 0.62, "62% 38% 72% 28% / 38% 66% 34% 62%"),
-          k(0.52, dx * 0.85, 2.2 * f + (1 - f), 0.52, "34% 66% 40% 60% / 72% 34% 66% 28%"),
-          k(0.7, dx * 1.12, 0.8, 1.2, "56% 44% 34% 66% / 40% 62% 46% 54%", "ease-out"),
-          k(0.86, dx * 0.97, 1.1, 0.94, "46% 54% 52% 48% / 54% 46% 54% 46%", "ease-in-out"),
-          k(1, dx, 1, 1, "50%")
-        ];
+      var headPath = [
+        bar(0, L0, 26, 26, "50%"),
+        bar(0.1, L0 + (next ? -1.5 : 1.5), 25, 29, "50%", "ease-out"),
+        bar(0.55, A, 64, 17, "40% 60% 58% 42% / 52% 48% 52% 48%"),
+        bar(0.78, next ? 26 : A, 42, 21, "55% 45% 50% 50% / 50%", "ease-in-out"),
+        bar(0.92, next ? 38 : A, 30, 25, "52% 48% 50% 50% / 50%", "ease-out"),
+        bar(1, L1, 26, 26, "50%")
+      ];
+      var sh = next ? B - A : A - B;
+      var tx = function (x, sx, sy, r, offset, easing) {
+        return { offset: offset, transform: "translate(" + x + "px,0) scale(" + sx + "," + sy + ")", borderRadius: r, easing: easing || E };
       };
-      var a1 = head.animate(path(1), { duration: D, fill: "forwards", easing: "linear" });
-      var a2 = tail.animate(path(0.8), { duration: D, fill: "forwards", easing: "linear", delay: 140 });
-      var ang = next ? 18 : -18;
-      track.animate([
-        { offset: 0, transform: "rotate(0deg)" },
-        { offset: 0.5, transform: "rotate(" + ang + "deg)" },
+      var tailPath = [
+        tx(0, 1, 1, "50%", 0),
+        tx(0, 0.82, 0.78, "50%", 0.4),
+        tx(sh * 0.55, 1.5, 0.7, "60% 40% 55% 45% / 50%", 0.75, "ease-out"),
+        tx(sh, 1, 1, "50%", 1)
+      ];
+      var opt = { duration: D, fill: "forwards", easing: "linear" };
+      var a1 = head.animate(headPath, { duration: opt.duration, fill: opt.fill, easing: opt.easing, delay: HOLD });
+      var a2 = tail.animate(tailPath, { duration: opt.duration, fill: opt.fill, easing: opt.easing, delay: HOLD + TAIL_DELAY });
+      var ang = next ? 18 : -18, TT = HOLD + TAIL_DELAY + D;
+      sw.animate([  // the whole control tilts: track, knob and labels together
+        { offset: 0, transform: "rotate(0deg)", easing: "cubic-bezier(.3,1.4,.5,1)" },
+        { offset: TILT / TT, transform: "rotate(" + ang + "deg)" },
+        { offset: (HOLD + D * 0.55) / TT, transform: "rotate(" + ang + "deg)", easing: "cubic-bezier(.3,1.4,.5,1)" },
         { offset: 1, transform: "rotate(0deg)" }
-      ], { duration: D, easing: "cubic-bezier(.68,-.15,.265,1.35)" });
+      ], { duration: TT });
 
-      // The tail ends last (delay 140 ms). Then move the resting position and drop the held animations.
+      // The tail ends last. Then move the resting position and drop the held animations.
       Promise.all([a1.finished, a2.finished]).then(function () {
         done();
         a1.cancel();

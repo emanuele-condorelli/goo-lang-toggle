@@ -7,10 +7,10 @@ There is no GIF here. Picture a pill-shaped track with a coloured blob inside. O
 ## How it works
 
 1. An SVG filter (`feGaussianBlur` + `feColorMatrix` with a steep alpha ramp) blurs the shapes and then re-sharpens the alpha. Shapes that overlap look like one liquid body.
-2. The knob is made of two blobs, a head and a tail. The tail follows 140 ms later with a slightly smaller stretch.
-3. Both blobs are animated with the Web Animations API. The keyframes stretch `scaleX` and deform `border-radius` as the blobs move.
-4. The track tilts by +/-18 degrees (towards the direction of travel) and returns to flat.
-5. The whole move takes 1100 ms by default. `onChange` fires when it ends.
+2. The knob is made of two blobs, a head and a tail. The head stretches into a bar that reaches the opposite end of the track, then re-forms into the round knob. The tail stays behind, is absorbed by the bar, and catches up 160 ms later.
+3. Both blobs are animated with the Web Animations API. The head animates `left`, `width`, `height` and `border-radius`; the tail animates `transform` and `border-radius`.
+4. First the whole control (track, knob and labels) tilts by +/-18 degrees towards the direction of travel; the drop starts 280 ms later, and the control returns to flat as the drop lands.
+5. The drop takes 1100 ms by default (about 1540 ms with the tilt and delays). `onChange` fires when it ends.
 
 ## Usage
 
